@@ -1,61 +1,87 @@
 
 package com.mycompany.st10474705_prog6112_exam;
-
-import java.util.Scanner;
-
-
-public class ST10474705_PROG6112_exam {
-
-    public static void main(String[] args) {
+    
         
-        try (Scanner input = new Scanner(System.in)) {
-            String[] products  = {"Cozy Nights Monarch mattress",
-                "Restonic Barbados Matress",
-                "Sealy Phuket mattress"};
-            
-            int[][] sales = new int[3][3];
-            
-            int totalsales = 0;
-            int highestsales = 0;
-            int popularProduct = 0;
-            
-            for (int i = 0; i < products.length; i++){
-                
-                for (int j = 0; j<3; j++){ 
-                    
-                    System.out.println("Enter number of sales for month"
-                            + (j+1) + " for " + products[i]+ ":");
+public class ST10474705_PROG6112_exam implements Product {
 
-                    sales[i][j] = input.nextInt();
-                }
-                System.out.println();
+    private final String[] productNames;
+    private final int[][] sales;
+
+    public ST10474705_PROG6112_exam(String[] productNames, int[][] sales) {
+        if (productNames == null || sales == null ||
+                productNames.length == 0 ||
+                productNames.length != sales.length) {
+            throw new IllegalArgumentException("Invalid sales data");
+        }
+
+        for (int i = 0; i < sales.length; i++) {
+            if (productNames[i] == null ||
+                    sales[i] == null ||
+                    sales[i].length == 0) {
+                throw new IllegalArgumentException("Invalid product data");
             }
-            
-            
-            int[] producttotals = new int[3];
-            for (int i = 0; i<products.length; i++){
-                
-                for (int j = 0; j < 3; j++){
-                    
-                    producttotals[i] += sales[i][j];
-                    
-                    totalsales += sales[i][j];
-                    
-                    if (producttotals[i] > highestsales){
-                        
-                        highestsales=producttotals[i];
-                        
-                        popularProduct = i;}
+
+            for (int quantity : sales[i]) {
+                if (quantity < 0) {
+                    throw new IllegalArgumentException(
+                            "Sales cannot be negative");
                 }
             }
-            
-            double averagesales = totalsales / 9.0;
-            
-            System.out.println("\nProdusct sales report - 2026");
-            System.out.println("**********************************************");
-            System.out.println(" Total product sales: " + totalsales);
-            System.out.println("Average product sales: " + averagesales);
-            System.out.println("Most popular product: " + products[popularProduct] + "(" + highestsales + ")");
+        }
+
+        this.productNames = productNames.clone();
+        this.sales = new int[sales.length][];
+
+        for (int i = 0; i < sales.length; i++) {
+            this.sales[i] = sales[i].clone();
         }
     }
+
+    @Override
+    public int GetTotalProductsSold() {
+        int total = 0;
+
+        for (int[] sale : sales) {
+            for (int col = 0; col < sale.length; col++) {
+                total += sale[col];
+            }
+        }
+
+        return total;
+    }
+
+    @Override
+    public double GetAverageProductSold() {
+        int count = 0;
+
+        for (int[] productSales : sales) {
+            count += productSales.length;
+        }
+
+        return (double) GetTotalProductsSold() / count;
+    }
+
+    @Override
+    public String GetMostPopularProduct() {
+        int highestTotal = -1;
+        String popularProduct = "";
+
+        for (int row = 0; row < sales.length; row++) {
+            int productTotal = 0;
+
+            for (int col = 0; col < sales[row].length; col++) {
+                productTotal += sales[row][col];
+            }
+
+            if (productTotal > highestTotal) {
+                highestTotal = productTotal;
+                popularProduct = productNames[row];
+            }
+        }
+
+        return popularProduct;
+    }
+
+   
 }
+
